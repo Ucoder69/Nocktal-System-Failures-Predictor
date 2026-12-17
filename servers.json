@@ -1,0 +1,10 @@
+{
+  "servers": [
+    {
+      "name": "sim-gpu-01",
+      "type": "file",
+      "path": "feed/sim-gpu-01.jsonl",
+      "interval": 2
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+pandas
+numpy
+pyarrow
+duckdb
+lightgbm
+scikit-learn
+shap
+matplotlib
+streamlit
+joblib
+huggingface_hub

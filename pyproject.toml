@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nocktal"
+version = "1.0.0"
+description = "Live GPU-server health monitor and failure predictor"
+requires-python = ">=3.9"
+
+[project.scripts]
+nocktal = "src.cli:main"
+
+[tool.setuptools]
+packages = ["src"]
