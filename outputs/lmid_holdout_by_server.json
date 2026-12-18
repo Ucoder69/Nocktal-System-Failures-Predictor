@@ -1,0 +1,69 @@
+{
+ "n_samples": 101945,
+ "n_servers": 6615,
+ "n_failing_servers": 196,
+ "n_positive_samples": 1061,
+ "base_rate": 0.010407572710775418,
+ "roc_auc": 0.880538882648733,
+ "pr_auc": 0.23398882991076955,
+ "pr_ratio": 22.482555386666732,
+ "server_level_roc_auc": 0.6704569660860137,
+ "roc_auc_ci90_resampling_servers": [
+  0.8357511494471987,
+  0.9129868651056479
+ ],
+ "levels": {
+  "watch": {
+   "threshold": 0.0938720113142443,
+   "flagged_fraction": 0.05990485065476482,
+   "precision": 0.10414278696577697,
+   "recall": 0.5994344957587182,
+   "failing_servers_flagged": 92,
+   "failing_servers_total": 196
+  },
+  "alert": {
+   "threshold": 0.2883628965822526,
+   "flagged_fraction": 0.016930697925351904,
+   "precision": 0.25840092699884126,
+   "recall": 0.4203581526861451,
+   "failing_servers_flagged": 51,
+   "failing_servers_total": 196
+  },
+  "shutdown": null
+ },
+ "holdout_server_fraction": 0.2,
+ "seed": 7,
+ "shards": [
+  "1.parquet",
+  "2.parquet",
+  "3.parquet",
+  "4.parquet",
+  "5.parquet",
+  "6.parquet",
+  "7.parquet",
+  "8.parquet",
+  "9.parquet",
+  "10.parquet",
+  "11.parquet",
+  "12.parquet",
+  "13.parquet",
+  "14.parquet",
+  "15.parquet",
+  "16.parquet",
+  "17.parquet",
+  "18.parquet",
+  "19.parquet",
+  "20.parquet",
+  "21.parquet",
+  "22.parquet",
+  "23.parquet",
+  "24.parquet",
+  "25.parquet",
+  "26.parquet",
+  "27.parquet",
+  "28.parquet",
+  "29.parquet",
+  "30.parquet"
+ ],
+ "thresholds_from": "training servers' out-of-fold scores only"
+}
