@@ -1,0 +1,62 @@
+{
+ "n_samples": 454860,
+ "n_servers": 30130,
+ "n_failing_servers": 785,
+ "n_positive_samples": 5362,
+ "base_rate": 0.011788242536164974,
+ "roc_auc": 0.8675916230237025,
+ "pr_auc": 0.22573572874701187,
+ "pr_ratio": 19.149226702324842,
+ "server_level_roc_auc": 0.7426547996435986,
+ "roc_auc_ci90_resampling_servers": [
+  0.8341973631366641,
+  0.8953399115032757
+ ],
+ "fold_roc_auc": [
+  0.8529287596593287,
+  0.8758678909184412,
+  0.9150884274401077,
+  0.8938710422531874,
+  0.8058945517276797
+ ],
+ "by_hours_before_failure": {
+  "0-6h": {
+   "n": 822,
+   "roc_auc": 0.9221527907980698
+  },
+  "6-24h": {
+   "n": 1245,
+   "roc_auc": 0.8756228425173493
+  },
+  "24-48h": {
+   "n": 1737,
+   "roc_auc": 0.8361742060604558
+  },
+  "48-73h": {
+   "n": 1558,
+   "roc_auc": 0.8674144119101205
+  }
+ },
+ "thresholds": {
+  "watch": 0.08953032920033557,
+  "alert": 0.23181489017431078,
+  "shutdown": 0.8718452008666067,
+  "at_watch": {
+   "precision": 0.13868003341687551,
+   "recall": 0.5882133532264081,
+   "flagged_fraction": 0.05
+  },
+  "at_alert": {
+   "precision": 0.26861441186089613,
+   "recall": 0.4595300261096606,
+   "flagged_fraction": 0.02016664468188014
+  },
+  "at_shutdown": {
+   "precision": 0.5,
+   "recall": 0.047370384185005596,
+   "flagged_fraction": 0.0011168271556083191
+  }
+ },
+ "usable": true,
+ "validation": "StratifiedGroupKFold by server (out-of-fold); times are anonymised so no date split"
+}

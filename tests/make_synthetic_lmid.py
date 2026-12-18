@@ -13,7 +13,7 @@ for s in range(n_srv):
     sid = str(uuid.UUID(int=int(rng.integers(0, 2**63))))
     fail = s < n_fail
     hp = 100 + rng.normal(0, 5)
-    if fail and scen == "confound": hp -= 40          # static config differs
+    if fail and scen == "confound": hp -= 40
     k = 10 if fail else (1 if rng.random() < .7 else 3)
     for j in range(k):
         lead = rng.uniform(0.5, 72) if fail else None
@@ -25,7 +25,7 @@ for s in range(n_srv):
             a = base + rng.normal(0, 1, 60)
             if c == "mem_hugepages_free": a = hp + rng.normal(0, .01, 60)
             if fail and scen == "real" and c == "cpu_user":
-                a = a + np.linspace(0, 12 * (1 - lead / 72), 60)   # ramps harder when closer
+                a = a + np.linspace(0, 12 * (1 - lead / 72), 60)
             r[c] = txt(a)
         r["input_ids"] = " ".join(rng.choice(["17-46", "17-41", "17-30"], int(rng.integers(1, 9))))
         r["input_time_diff"] = " ".join(str(int(x)) for x in rng.integers(10, 5000, 5))

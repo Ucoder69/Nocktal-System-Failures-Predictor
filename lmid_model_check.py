@@ -37,7 +37,7 @@ SENSORS = ["cpu_load1", "cpu_load5", "cpu_load15", "nic_down_cnt", "runq", "cpu_
 def parse(s):
     if not isinstance(s, str) or not s:
         return np.array([np.nan])
-    try:                                              # fast C parser; fails loudly on odd tokens
+    try:
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             a = np.fromstring(s, sep=",")

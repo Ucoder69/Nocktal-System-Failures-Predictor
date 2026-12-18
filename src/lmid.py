@@ -34,7 +34,6 @@ STATS = ("mean", "std", "min", "max", "last", "trend")
 PARAMS = dict(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=20, subsample=0.8,
               subsample_freq=1, colsample_bytree=0.5, scale_pos_weight=5, verbose=-1, random_state=42)
 
-# ---- feature name -> cause group -------------------------------------------------------------------------------
 CAUSES = {
     "EXCEPTION_LOG_PATTERN": "Unusual hardware/system exception-log codes (more distinct codes, or specific codes) before the sample",
     "CPU_LOAD_ANOMALY": "CPU load / scheduler pressure differs from healthy servers",
@@ -62,7 +61,6 @@ def group_of(feature: str) -> str:
     return "CPU_LOAD_ANOMALY"
 
 
-# ---- parsing / features ----------------------------------------------------------------------------------------
 def parse(s):
     """Comma-separated text (or a list) -> float array."""
     if isinstance(s, (list, tuple, np.ndarray)):
@@ -126,6 +124,18 @@ def shard_files(path: str, shards=None) -> list[str]:
     return files
 
 
+def shard_files_or_cache(path: str, shards, cache_dir) -> list[str]:
+    """Raw shards if present; otherwise the cached feature files (so the raw data can be deleted after the first run)."""
+    files = shard_files(path, shards)
+    if files:
+        return files
+    cached = shard_files(str(cache_dir), shards)
+    cached = [f for f in cached if Path(f).stem.isdigit()]
+    if cached:
+        print(f"raw shards not found in {path}; using cached features from {cache_dir}")
+    return cached
+
+
 def get_top_codes(files, cache_dir: Path) -> list[str]:
     import pyarrow.parquet as pq
     tj = cache_dir / "top_codes.json"
@@ -176,7 +186,6 @@ def _lead_hours(df):
     return ((ds - st).dt.total_seconds() / 3600).where(df.label_key == 1)
 
 
-# ---- training --------------------------------------------------------------------------------------------------
 def _server_auc(oof, y, g):
     from sklearn.metrics import roc_auc_score
     t = pd.DataFrame({"g": g, "s": oof, "y": y}).groupby("g").agg(s=("s", "mean"), y=("y", "max"))
@@ -203,8 +212,6 @@ def pick_thresholds(y, oof) -> dict:
     p, r = p[:-1], r[:-1]
     f1 = 2 * p * r / np.maximum(p + r, 1e-12)
     alert = float(t[int(np.argmax(f1))])
-    # watch = the stricter of "70 % recall" and "flag at most ~5 % of samples" (70 % recall alone flagged 19 % of
-    # servers at 4 % precision on LMID - too noisy to show a GUI user)
     ok = np.where(r >= 0.70)[0]
     watch = float(t[ok[-1]]) if len(ok) else alert
     watch = max(watch, float(np.quantile(oof, 0.95)))
@@ -229,10 +236,10 @@ def train(data: str, shards=None, cache="lmid_feats", out_dir="outputs") -> dict
     from sklearn.metrics import average_precision_score, roc_auc_score
     from sklearn.model_selection import StratifiedGroupKFold
 
-    files = shard_files(data, shards)
-    if not files:
-        raise SystemExit(f"no parquet files found in {data}")
     cache_dir, out = Path(cache), Path(out_dir)
+    files = shard_files_or_cache(data, shards, cache_dir)
+    if not files:
+        raise SystemExit(f"no parquet files found in {data} and no cached features in {cache}")
     out.mkdir(exist_ok=True, parents=True)
     top = get_top_codes(files, cache_dir)
     print(f"{len(files)} shard(s); features are cached in {cache_dir}\\ (re-runs are fast)")
@@ -288,7 +295,6 @@ def train(data: str, shards=None, cache="lmid_feats", out_dir="outputs") -> dict
     return metrics
 
 
-# ---- scoring ---------------------------------------------------------------------------------------------------
 class RiskPredictor:
     def __init__(self, bundle: dict):
         self.b = bundle
@@ -305,7 +311,6 @@ class RiskPredictor:
             raise SystemExit(f"{path} not found - train first: python -m src.lmid_cli train --data LMID/open_train")
         return cls(joblib.load(path))
 
-    # records: list of dicts {"hostname","timestamp","sensors":{name: list|"a,b,c"},"input_ids":"17-46 ...","input_time_diff":"50 55 ..."}
     @staticmethod
     def records_to_frame(records: list[dict]) -> pd.DataFrame:
         rows = []
@@ -451,7 +456,6 @@ def score_parquet(file: str, bundle="outputs/lmid_bundle.joblib", out="outputs/s
     if max_servers and len(rows) > max_servers:
         rows = set(sorted(rows)[:max_servers])
     f = shard_features(file, pred.top, Path("lmid_feats"), only_rows=rows)
-    # raw rows are not needed beyond the feature table (current_status is built from features)
     X = f.drop(columns=[c for c in META if c in f.columns])[pred.names]
     p = pred.model.predict_proba(X)[:, 1]
     contrib = pred.model.booster_.predict(X, pred_contrib=True)

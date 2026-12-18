@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "nocktal"
 version = "1.0.0"
-description = "Live GPU-server health monitor and failure predictor"
+description = "Server failure-risk prediction on Alibaba LMID data"
 requires-python = ">=3.9"
 
 [project.scripts]
-nocktal = "src.cli:main"
+nocktal = "src.lmid_cli:main"
 
 [tool.setuptools]
 packages = ["src"]

@@ -5,7 +5,6 @@
     python -m src.lmid_cli holdout --data LMID/open_train --shards 25-30 --train-shards 1-24   (shard hold-out; servers recur across shards!)
     python -m src.lmid_cli score  --input LMID/open_train/7.parquet            -> outputs/server_risk_report.json
     python -m src.lmid_cli score  --input my_samples.jsonl                     -> same, from your own collector
-    python -m src.lmid_cli combine                                              -> outputs/gui_report.json (live + risk)
 """
 import argparse
 import json
@@ -51,10 +50,6 @@ def main(argv=None):
     s.add_argument("--bundle", default="outputs/lmid_bundle.joblib")
     s.add_argument("--out", default="outputs/server_risk_report.json")
     s.add_argument("--max-servers", type=int, default=None, help="only the first N servers (quick demo)")
-    c = sub.add_parser("combine", help="one file for the GUI: live monitor report + daily risk report")
-    c.add_argument("--live", default="outputs/fleet_report.json")
-    c.add_argument("--risk", default="outputs/server_risk_report.json")
-    c.add_argument("--out", default="outputs/gui_report.json")
     a = ap.parse_args(argv)
 
     if a.cmd == "train":
@@ -75,12 +70,6 @@ def main(argv=None):
         else:
             rep = lmid.score_parquet(a.input, a.bundle, a.out, a.max_servers)
         print(f"{rep['total_hosts']} servers -> {a.out}   counts: {rep['counts']}")
-    elif a.cmd == "combine":
-        out = {}
-        for key, p in (("live", a.live), ("server_risk", a.risk)):
-            out[key] = json.loads(Path(p).read_text()) if Path(p).exists() else None
-        lmid.write_json_atomic(out, a.out)
-        print(f"wrote {a.out} (live={'yes' if out['live'] else 'missing'}, server_risk={'yes' if out['server_risk'] else 'missing'})")
 
 
 if __name__ == "__main__":

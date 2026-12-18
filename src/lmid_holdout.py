@@ -37,7 +37,6 @@ def run(data, shards, bundle="outputs/lmid_bundle.joblib", cache="lmid_feats", o
     df, X = full[lmid.META].copy(), full.drop(columns=lmid.META)
     df["label_key"] = pd.to_numeric(df["label_key"], errors="coerce").fillna(0).astype(int)
 
-    # leakage guard: servers that also occur in the training shards must not be in the test
     overlap = 0
     if train_ids_from:
         tr_files = lmid.shard_files(data, train_ids_from)
@@ -140,8 +139,10 @@ def run_by_server(data, shards, frac=0.2, seed=7, cache="lmid_feats", out="outpu
     are built only on the other servers (own cross-validation), then scored once on the held-out servers."""
     import lightgbm as lgb
     from sklearn.model_selection import StratifiedGroupKFold
-    files = lmid.shard_files(data, shards)
     cache_dir = Path(cache)
+    files = lmid.shard_files_or_cache(data, shards, cache_dir)
+    if not files:
+        raise SystemExit(f"no parquet files found in {data} and no cached features in {cache}")
     top = lmid.get_top_codes(files, cache_dir)
     full = pd.concat([lmid.shard_features(f, top, cache_dir) for f in files], ignore_index=True)
     df, X = full[lmid.META].copy(), full.drop(columns=lmid.META)
