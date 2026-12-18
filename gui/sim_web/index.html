@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Nocktal · Telemetry simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Cpath d=%27M20.5 4.2A10.4 10.4 0 1 0 23.8 19 8.4 8.4 0 0 1 20.5 4.2z%27 fill=%27%238fd0e6%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4.5 3h2.6v10H4.5zM8.9 3h2.6v10H8.9z" fill="currentColor"/></symbol>
+  <symbol id="i-step" viewBox="0 0 16 16"><path d="M3 3l7 5-7 5z" fill="currentColor"/><path d="M12 3v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.8-3.8M3 2.6v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.7 9.3a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7l-.8.8M9.3 6.7a2.6 2.6 0 0 0-3.7 0L3.4 8.9a2.6 2.6 0 0 0 3.7 3.7l.8-.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-unlink" viewBox="0 0 16 16"><path d="M6.7 9.3a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7M9.3 6.7a2.6 2.6 0 0 0-3.7 0L3.4 8.9a2.6 2.6 0 0 0 3.7 3.7M2 2l12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9 1.8L3.4 9h4l-.8 5.2L12.6 7h-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-power" viewBox="0 0 16 16"><path d="M8 1.8v5.4M4.6 4.2a5 5 0 1 0 6.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top" id="top">
+  <a class="brand" href="/" aria-label="Nocktal simulator">
+    <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M20.5 4.2A10.4 10.4 0 1 0 23.8 19 8.4 8.4 0 0 1 20.5 4.2z" fill="currentColor"/><circle cx="21.6" cy="8.2" r="1.7" fill="var(--accent)"/></svg>
+    <span>Nocktal <em>simulator</em></span>
+  </a>
+  <nav class="jump" aria-label="Sections">
+    <a href="#fleet">Fleet</a><a href="#connection">Connection</a><a href="#scenarios">Scenarios</a><a href="#telemetry">Telemetry</a>
+  </nav>
+  <div class="top-actions">
+    <a class="ghost link" id="consoleLink" href="http://127.0.0.1:8800/" target="_blank" rel="noopener">Open console <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4.5 3H9v4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <button class="ghost" id="themeBtn" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ───────── FLEET ───────── -->
+  <section class="hero" id="fleet" aria-labelledby="headline">
+    <div class="hero-copy rise">
+      <p class="eyebrow">Telemetry simulator</p>
+      <h1 id="headline">A fleet of imaginary servers.</h1>
+      <p id="subline">Each one has its own token, clock and fault schedule, and reports to the console like a real agent would. The console does the scoring.</p>
+      <dl class="tally" id="tally">
+        <div><dt>Servers</dt><dd id="tTotal">0</dd></div>
+        <div><dt>Connected</dt><dd id="tConn">0</dd></div>
+        <div><dt>Running</dt><dd id="tPlay">0</dd></div>
+        <div><dt>Faulting</dt><dd id="tFault">0</dd></div>
+        <div><dt>Samples sent</dt><dd id="tSamples">0</dd></div>
+      </dl>
+    </div>
+
+    <form class="panel composer rise" id="addForm" style="--i:2" autocomplete="off">
+      <div class="panel-head"><div><h2>Add simulated servers</h2><p class="sub">One name, or a whole rack at once.</p></div></div>
+      <div class="field-row">
+        <label class="grow">Hostname or prefix<input id="addName" placeholder="sim-lmid-" value="sim-lmid-" required></label>
+        <label class="count-field">How many
+          <span class="stepper"><button type="button" data-step="-1" aria-label="Fewer">−</button><input id="addCount" type="number" min="1" max="50" value="1" inputmode="numeric"><button type="button" data-step="1" aria-label="More">+</button></span>
+        </label>
+      </div>
+      <p class="hint" id="addHint">With more than one, numbers are appended: sim-lmid-01, sim-lmid-02…</p>
+      <label class="switch"><input id="addRegister" type="checkbox" checked><i></i><span>Register with the console automatically <small>Creates each server there and fills in its token</small></span></label>
+      <div class="composer-actions">
+        <button class="primary" type="submit" id="addBtn"><svg width="14" height="14"><use href="#i-plus"/></svg> Add to fleet</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel fleet-panel rise" style="--i:3" aria-labelledby="fleetTitle">
+    <div class="panel-head">
+      <div><h2 id="fleetTitle">Fleet</h2><p class="sub" id="fleetSub">Every simulated server, side by side. Use the dropdowns below to work on one in detail.</p></div>
+      <div class="bulk" role="group" aria-label="Control every server">
+        <button class="ghost sm" data-bulk="connect"><svg width="13" height="13"><use href="#i-link"/></svg>Connect all</button>
+        <button class="ghost sm" data-bulk="play"><svg width="13" height="13"><use href="#i-play"/></svg>Play all</button>
+        <button class="ghost sm" data-bulk="pause"><svg width="13" height="13"><use href="#i-pause"/></svg>Pause all</button>
+        <button class="ghost sm" data-bulk="step"><svg width="13" height="13"><use href="#i-step"/></svg>Step all</button>
+        <button class="ghost sm" data-bulk="stop"><svg width="13" height="13"><use href="#i-reset"/></svg>Reset all</button>
+        <button class="ghost sm" data-bulk="disconnect"><svg width="13" height="13"><use href="#i-unlink"/></svg>Disconnect all</button>
+        <button class="primary sm" data-bulk="connect_play"><svg width="13" height="13"><use href="#i-bolt"/></svg>Connect &amp; run all</button>
+      </div>
+    </div>
+    <div id="fleetGrid" class="fleet-grid" aria-live="off"></div>
+    <div id="fleetEmpty" class="fleet-empty" hidden>
+      <b>No servers yet.</b> Add one above. With “Register with the console automatically” on, it appears in the fleet console straight away.
+    </div>
+  </section>
+
+  <!-- ───────── CONNECTION ───────── -->
+  <section class="panel sec rise" id="connection" style="--i:4" aria-labelledby="connTitle">
+    <div class="panel-head">
+      <div><p class="eyebrow">01</p><h2 id="connTitle">Connection</h2><p class="sub">How the chosen server reaches the fleet console.</p></div>
+      <label class="srv-select"><span>Server</span><i class="led" id="connLed"></i><select id="connSel" aria-label="Server to configure"></select></label>
+    </div>
+    <div class="conn-layout">
+      <form id="connForm" class="form-grid" autocomplete="off">
+        <label class="span2">Console address<input id="cAddr" required></label>
+        <label class="span2">Agent token
+          <span class="input-action"><input id="cToken" placeholder="Paste a token, or register this server with the console" autocomplete="off"><button class="ghost sm" type="button" id="regBtn">Register with console</button></span>
+        </label>
+        <label>Hostname<input id="cHost" required></label>
+        <label>Simulation start<input id="cStart" type="datetime-local"></label>
+        <label class="span2">Speed
+          <select id="cSpeed">
+            <option value="0.25">15 simulated minutes per second</option><option value="0.5">30 simulated minutes per second</option><option value="1">1 simulated hour per second</option>
+            <option value="2">2 simulated hours per second</option><option value="6">6 simulated hours per second</option><option value="12">12 simulated hours per second</option><option value="24">1 simulated day per second</option>
+          </select>
+        </label>
+        <div class="span2 actions">
+          <button class="ghost" type="submit">Save settings</button>
+          <button class="primary" type="button" id="cConnect"><svg width="14" height="14"><use href="#i-link"/></svg> Connect</button>
+          <button class="ghost" type="button" id="cDisconnect"><svg width="14" height="14"><use href="#i-unlink"/></svg> Disconnect</button>
+          <button class="danger" type="button" id="cRemove">Remove server</button>
+        </div>
+      </form>
+      <div class="link-viz" id="linkViz" data-s="offline" aria-live="polite">
+        <div class="lv-node"><b id="lvHost">—</b><small>simulated agent</small></div>
+        <div class="lv-track"><i></i><i></i><i></i><i></i></div>
+        <div class="lv-node console"><b id="lvConsole">Fleet console</b><small>scores every sample</small></div>
+        <p class="lv-msg" id="connMsg">Choose a server.</p>
+        <dl class="lv-stats"><div><dt>Samples sent</dt><dd id="lvSent">0</dd></div><div><dt>Last sample</dt><dd id="lvLast">—</dd></div></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── SCENARIOS ───────── -->
+  <section class="panel sec rise" id="scenarios" style="--i:5" aria-labelledby="scenTitle">
+    <div class="panel-head">
+      <div><p class="eyebrow">02</p><h2 id="scenTitle">Failure scenarios</h2><p class="sub">Pick a day and hour. A future window stays pending until it starts, ramps up, then recovers. An optional power-off takes the agent offline at the end.</p></div>
+      <label class="srv-select"><span>Server</span><i class="led" id="scenLed"></i><select id="scenSel" aria-label="Server to schedule faults on"></select></label>
+    </div>
+    <div class="timeline-box"><div id="gantt" class="gantt" role="img" aria-label="Scheduled fault windows on a day-by-day timeline"></div></div>
+    <div id="schedulePreview" class="schedule-preview" aria-live="polite">Choose a start and end time to preview when this scenario runs.</div>
+    <form id="scheduleForm" class="schedule-grid">
+      <label>Fault type<select id="faultKind"></select></label>
+      <label>Start day<input id="startDay" type="number" min="1" max="365" value="1"></label>
+      <label>Start hour<input id="startHour" type="number" min="0" max="23" value="0"></label>
+      <label>End day<input id="endDay" type="number" min="1" max="365" value="2"></label>
+      <label>End hour<input id="endHour" type="number" min="0" max="23" value="0"></label>
+      <label class="range">Peak intensity <strong id="intensityLabel">100%</strong><input id="intensity" type="range" min="5" max="100" value="100" step="5"></label>
+      <label>Ramp-in hours<input id="rampHours" type="number" min="1" max="72" value="4"></label>
+      <label>Ramp-down hours<input id="rampOutHours" type="number" min="0" max="72" value="4"></label>
+      <label class="switch span-all"><input id="shutdownAfter" type="checkbox"><i></i><span>Power off the server at the end of the window</span></label>
+      <div class="span-all actions">
+        <button class="primary" type="submit" id="addWindowBtn"><svg width="14" height="14"><use href="#i-plus"/></svg> Add fault window</button>
+        <button class="danger" id="injectBtn" type="button"><svg width="14" height="14"><use href="#i-bolt"/></svg> Inject now</button>
+        <button class="ghost" id="clearSchedulesBtn" type="button">Clear windows</button>
+      </div>
+    </form>
+    <div class="schedule-list">
+      <div class="list-title"><b>Scheduled windows</b><span id="windowCount">0 windows</span></div>
+      <div id="windowList" class="windows"></div>
+    </div>
+  </section>
+
+  <!-- ───────── TELEMETRY ───────── -->
+  <section class="panel sec rise" id="telemetry" style="--i:6" aria-labelledby="teleTitle">
+    <div class="panel-head">
+      <div><p class="eyebrow">03</p><h2 id="teleTitle">Telemetry being sent</h2><p class="sub">The rolling history in the most recent sample, channel by channel. Channels that drift from their own baseline light up.</p></div>
+      <label class="srv-select"><span>Server</span><i class="led" id="teleLed"></i><select id="teleSel" aria-label="Server whose telemetry to show"></select></label>
+    </div>
+    <div class="tele-bar">
+      <div class="chips" id="teleGroups" role="group" aria-label="Filter channels"></div>
+      <span class="subtle" id="teleMeta">0 channels</span>
+    </div>
+    <div id="teleGrid" class="tele-grid"></div>
+    <div id="teleCounts" class="count-chips"></div>
+  </section>
+
+  <p class="footnote">Scheduled scenarios change the synthetic sensor histories and exception signals. A scheduled power-off only makes the simulated agent go offline at the chosen time; nothing here controls a real machine.</p>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
